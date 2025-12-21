@@ -1,8 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\TaskController;
 
 Route::prefix('v1')->group(function () {
 
@@ -30,6 +31,20 @@ Route::post('password/request-code', [PasswordResetController::class, 'requestCo
 Route::post('password/verify-code', [PasswordResetController::class, 'verifyCode']);
 Route::post('password/reset', [PasswordResetController::class, 'reset']);
 
+
+
+
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/task/store', [TaskController::class, 'store']);
+    Route::get('/task/list', [TaskController::class, 'list']);
+    Route::post('/task/update-status', [TaskController::class, 'updateStatus']);
+    Route::post('/task/delete', [TaskController::class, 'delete']);
+
+
+
+    
+});
 
 
 

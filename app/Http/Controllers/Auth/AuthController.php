@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -96,46 +96,47 @@ class AuthController extends Controller
     }
 
     // Step 3: Complete registration (POST /api/register/complete)
-    public function completeRegistration(Request $request)
-    {
-        $request->validate([
-            'email' => 'required|email|unique:users,email',
-        ]);
+   public function completeRegistration(Request $request)
+{
+    $request->validate([
+        'email' => 'required|email|unique:users,email',
+    ]);
 
-        $record = DB::table('email_verifications')
-                    ->where('email', $request->email)
-                    ->where('used', true)
-                    ->latest()
-                    ->first();
+    $record = DB::table('email_verifications')
+                ->where('email', $request->email)
+                ->where('used', true)
+                ->latest()
+                ->first();
 
-        if (!$record) {
-            return response()->json(['message' => 'Email not verified yet.'], 422);
-        }
-
-        $user = User::create([
-            'firstname' => $record->firstname,
-            'lastname' => $record->lastname,
-            'email' => $record->email,
-            'mobile' => $record->mobile,
-            'password' => $record->password,
-            'profile_pic' => $record->profile_pic_path,
-        ]);
-
-        // Generate URL to access image
-
-        $profilePicUrl = url(Storage::url($user->profile_pic));
-
-
-
-
-        $token = $user->createToken('api_token')->plainTextToken;
-
+    if (!$record) {
         return response()->json([
-            'user' => $user,
-            'profile_pic_url' => $profilePicUrl,
-            'token' => $token,
-        ], 201);
+            'status' => 'error',
+            'message' => 'Email not verified yet.'
+        ], 422);
     }
+
+    $user = User::create([
+        'firstname' => $record->firstname,
+        'lastname' => $record->lastname,
+        'email' => $record->email,
+        'mobile' => $record->mobile,
+        'password' => $record->password,
+        'profile_pic' => $record->profile_pic_path,
+    ]);
+
+    $profilePicUrl = url(Storage::url($user->profile_pic));
+
+    $token = $user->createToken('api_token')->plainTextToken;
+
+    return response()->json([
+        'status' => 'success',
+        'message' => 'User registration completed successfully.',
+        'user' => $user,
+        'profile_pic_url' => $profilePicUrl,
+        'token' => $token,
+    ], 201);
+}
+
 
     // Login
     public function login(Request $request)
